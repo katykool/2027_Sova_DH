@@ -1,4 +1,3 @@
-
 name: Deploy visualization to GitHub Pages
 
 on:
@@ -39,6 +38,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: nets/viz
+
+      - name: Wait for artifact registration
+        run: sleep 60
 
       - name: Deploy to GitHub Pages
         id: deployment

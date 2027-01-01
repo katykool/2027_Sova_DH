@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gexf version="1.2" xmlns="http://www.gexf.net/1.2draft" xmlns:viz="http:///www.gexf.net/1.1draft/viz">
+  <meta/>
+  <graph defaultedgetype="directed">
+    <attributes class="node">
+      <attribute id="rawSize" title="rawSize" type="integer"/>
+    </attributes>
+    <attributes class="edge">
+      <attribute id="rawWeight" title="rawWeight" type="double"/>
+    </attributes>
+    <nodes>
+      <node id="Катя Шерстнева" label="Катя Шерстнева">
+        <attvalues>
+          <attvalue for="rawSize" value="30"/>
+        </attvalues>
+        <viz:color r="153" g="153" b="153"/>
+        <viz:size value="30"/>
+        <viz:position x="-83.01268005371094" y="110.35773468017578"/>
+      </node>
+      <node id="Соня Главатских" label="Соня Главатских">
+        <attvalues>
+          <attvalue for="rawSize" value="10"/>
+        </attvalues>
+        <viz:color r="153" g="153" b="153"/>
+        <viz:size value="10"/>
+        <viz:position x="-267.5037536621094" y="-147.35580444335938"/>
+      </node>
+      <node id="Аня Бачина" label="Аня Бачина">
+        <attvalues>
+          <attvalue for="rawSize" value="10"/>
+        </attvalues>
+        <viz:color r="153" g="153" b="153"/>
+        <viz:size value="10"/>
+        <viz:position x="211.88380432128906" y="195.65036010742188"/>
+      </node>
+      <node id="Макс Кэлугэряну" label="Макс Кэлугэряну">
+        <attvalues>
+          <attvalue for="rawSize" value="10"/>
+        </attvalues>
+        <viz:color r="153" g="153" b="153"/>
+        <viz:size value="10"/>
+        <viz:position x="125.63086700439453" y="311.8393249511719"/>
+      </node>
+    </nodes>
+    <edges>
+      <edge id="0" source="Катя Шерстнева" target="Соня Главатских" weight="3">
+        <attvalues>
+          <attvalue for="rawWeight" value="3"/>
+        </attvalues>
+        <viz:color r="204" g="204" b="204"/>
+      </edge>
+      <edge id="1" source="Катя Шерстнева" target="Аня Бачина" weight="5.5">
+        <attvalues>
+          <attvalue for="rawWeight" value="5.5"/>
+        </attvalues>
+        <viz:color r="204" g="204" b="204"/>
+      </edge>
+      <edge id="2" source="Катя Шерстнева" target="Макс Кэлугэряну" weight="8">
+        <attvalues>
+          <attvalue for="rawWeight" value="8"/>
+        </attvalues>
+        <viz:color r="204" g="204" b="204"/>
+      </edge>
+    </edges>
+  </graph>
+</gexf>

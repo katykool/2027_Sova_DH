@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Социометрическая сеть</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; color: #202124; }
+    body { display: flex; flex-direction: column; background: #fff; }
+    header { padding: 14px 18px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    h1 { font-size: 19px; margin: 0; font-weight: 650; }
+    #status { color: #6b7280; font-size: 13px; }
+    #graph { flex: 1; min-height: 360px; position: relative; }
+    #details { padding: 10px 18px; border-top: 1px solid #e5e7eb; min-height: 42px; color: #4b5563; font-size: 14px; }
+    .hint { margin-left: auto; color: #6b7280; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Социометрическая сеть</h1>
+    <span id="status">Загружаю граф…</span>
+    <span class="hint">Колесо мыши — масштаб · перетаскивание — перемещение</span>
+  </header>
+  <main id="graph" aria-label="Интерактивный граф"></main>
+  <footer id="details">Нажми на участника, чтобы увидеть его связи.</footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "graphology": "https://esm.sh/graphology@0.26.0",
+        "sigma": "https://esm.sh/sigma@4.1.4?external=graphology",
+        "graphology-gexf/browser": "https://esm.sh/graphology-gexf@0.13.0/browser?external=graphology"
+      }
+    }
+  </script>
+  <script type="module">
+    import Graph from "graphology";
+    import Sigma from "sigma";
+    import { parse } from "graphology-gexf/browser";
+    import { extremityArrow, layerFill, layerPlain, pathLine, sdfCircle } from "https://esm.sh/sigma@4.1.4/rendering?external=graphology";
+
+    const status = document.getElementById("status");
+    const details = document.getElementById("details");
+    const container = document.getElementById("graph");
+
+    try {
+      const response = await fetch("./network.gexf");
+      if (!response.ok) throw new Error("Не удалось загрузить network.gexf");
+      const gexfText = await response.text();
+
+      const graph = parse(Graph, gexfText);
+
+      // Переносим вес ребра в атрибут толщины, сохраняя исходные веса.
+      graph.forEachEdge((edge, attributes) => {
+        const weight = Number(attributes.weight);
+        graph.setEdgeAttribute(edge, "size", Number.isFinite(weight) ? Math.max(1, weight) : 1);
+      });
+
+      const renderer = new Sigma(graph, container, {
+        renderLabels: true,
+        labelDensity: 1,
+        labelRenderedSizeThreshold: 0,
+        primitives: {
+          nodes: {
+            shapes: [sdfCircle()],
+            layers: [layerFill()]
+          },
+          edges: {
+            paths: [pathLine()],
+            extremities: [extremityArrow()],
+            layers: [layerPlain()]
+          }
+        },
+        styles: {
+          nodes: [{
+            color: { attribute: "color", defaultValue: "#999999" },
+            size: { attribute: "size", defaultValue: 10 },
+            label: { attribute: "label" }
+          }],
+          edges: [{
+            color: { attribute: "color", defaultValue: "#9aa0a6" },
+            size: { attribute: "size", defaultValue: 1 },
+            head: "arrow"
+          }]
+        }
+      });
+
+      status.textContent = `Участников: ${graph.order} · Связей: ${graph.size}`;
+
+      renderer.on("clickNode", ({ node }) => {
+        const label = graph.getNodeAttribute(node, "label") || node;
+        const outgoing = [];
+        const incoming = [];
+
+        graph.forEachOutEdge(node, (edge, attrs, source, target) => {
+          const targetLabel = graph.getNodeAttribute(target, "label") || target;
+          const weight = attrs.weight ?? "—";
+          outgoing.push(`${targetLabel} (${weight})`);
+        });
+
+        graph.forEachInEdge(node, (edge, attrs, source, target) => {
+          const sourceLabel = graph.getNodeAttribute(source, "label") || source;
+          const weight = attrs.weight ?? "—";
+          incoming.push(`${sourceLabel} (${weight})`);
+        });
+
+        details.textContent =
+          `${label}. Выбирает: ${outgoing.join(", ") || "никого"}. ` +
+          `Выбран(а) участниками: ${incoming.join(", ") || "никем"}.`;
+      });
+
+      renderer.on("clickStage", () => {
+        details.textContent = "Нажми на участника, чтобы увидеть его связи.";
+      });
+
+    } catch (error) {
+      console.error(error);
+      status.textContent = "Ошибка загрузки графа";
+      details.textContent = error.message + ". Проверь, что network.gexf находится рядом с index.html.";
+    }
+  </script>
+</body>
+</html>

@@ -1,3 +1,6 @@
+## Форма
+https://forms.yandex.ru/u/6b37c17ade8ec32e679f26f8/
+
 ## Яндекс --> Gephi
 Конвертируй таблицу в нужный формат в [блокноте](https://github.com/katykool/2026_Sova_DH/blob/main/nets/2026_Sova_DH_social_networks.ipynb). Скачай файл .gexf из файлового хранилища блокнота Colab.
 

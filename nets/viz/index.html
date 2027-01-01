@@ -49,14 +49,6 @@
       min-height: 360px;
       position: relative;
     }
-
-    #details {
-      padding: 10px 18px;
-      border-top: 1px solid #e5e7eb;
-      min-height: 42px;
-      color: #4b5563;
-      font-size: 14px;
-    }
   </style>
 </head>
 
@@ -67,8 +59,6 @@
   </header>
 
   <main id="graph" aria-label="Интерактивный граф"></main>
-
-  <footer id="details"></footer>
 
   <script type="importmap">
     {
@@ -84,6 +74,7 @@
     import Graph from "graphology";
     import Sigma from "sigma";
     import { parse } from "graphology-gexf/browser";
+
     import {
       extremityArrow,
       layerFill,
@@ -93,7 +84,6 @@
     } from "https://esm.sh/sigma@4.1.4/rendering?external=graphology";
 
     const status = document.getElementById("status");
-    const details = document.getElementById("details");
     const container = document.getElementById("graph");
 
     try {
@@ -106,7 +96,7 @@
       const gexfText = await response.text();
       const graph = parse(Graph, gexfText);
 
-      // Используем вес ребра для определения его толщины.
+      // Вес ребра определяет его толщину.
       graph.forEachEdge((edge, attributes) => {
         const weight = Number(attributes.weight);
 
@@ -117,7 +107,7 @@
         );
       });
 
-      const renderer = new Sigma(graph, container, {
+      new Sigma(graph, container, {
         renderLabels: true,
         labelDensity: 1,
         labelRenderedSizeThreshold: 0,
@@ -167,71 +157,11 @@
       status.textContent =
         `Участников: ${graph.order} · Связей: ${graph.size}`;
 
-      // Показываем связи выбранного участника.
-      function showNodeDetails(node) {
-        const label =
-          graph.getNodeAttribute(node, "label") || node;
-
-        const outgoing = [];
-        const incoming = [];
-
-        graph.forEachOutEdge(
-          node,
-          (edge, attrs, source, target) => {
-            const targetLabel =
-              graph.getNodeAttribute(target, "label") || target;
-
-            const weight = attrs.weight ?? "—";
-
-            outgoing.push(`${targetLabel} (${weight})`);
-          }
-        );
-
-        graph.forEachInEdge(
-          node,
-          (edge, attrs, source, target) => {
-            const sourceLabel =
-              graph.getNodeAttribute(source, "label") || source;
-
-            const weight = attrs.weight ?? "—";
-
-            incoming.push(`${sourceLabel} (${weight})`);
-          }
-        );
-
-        details.textContent =
-          `${label}. Выбирает: ${outgoing.join(", ") || "никого"}. ` +
-          `Выбран(а) участниками: ${incoming.join(", ") || "никем"}.`;
-      }
-
-      // При нажатии на узел обновляем информацию.
-      renderer.on("clickNode", ({ node }) => {
-        showNodeDetails(node);
-      });
-
-      // При открытии страницы показываем информацию о Кате.
-      const katya = graph.nodes().find(node =>
-        (graph.getNodeAttribute(node, "label") || node)
-          === "Катя Шерстнева"
-      );
-
-      if (katya) {
-        showNodeDetails(katya);
-      }
-
-      // При нажатии на пустое место убираем информацию.
-      renderer.on("clickStage", () => {
-        details.textContent = "";
-      });
-
     } catch (error) {
       console.error(error);
 
       status.textContent = "Ошибка загрузки графа";
-
-      details.textContent =
-        error.message +
-        ". Проверь, что network.gexf находится рядом с index.html.";
+      console.error(error.message);
     }
   </script>
 </body>

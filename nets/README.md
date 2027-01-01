@@ -18,6 +18,11 @@
 1. Metrics > Louvain community detection. Тогда к нашим данным добавится ещё одна колонка -- номер сообщества.
 2. Appearance > Nodes > Color > modularityClass
 
+## Разные другие метрики
+* PageRank: я крутой, если я связан с крутыми узлами
+* Betweenness centrality: я крутой, если через меня проходит много кратчайших путей
+* Degree: я крутой, если я связан с огромным количеством узлов
+
 
 ## Публикация
 Настрой в Gephi Lite всё, как ты хочешь. Положи в папку /nets/viz файл с графом, импортированным из Gephi в формате .gexf (Workpace > Export graph file).
